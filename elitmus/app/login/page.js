@@ -19,12 +19,13 @@ export default function LoginPage() {
   const [signupState, signupAction, signupPending] = useActionState(signup, null);
 
   const error = loginState?.error || signupState?.error;
+  const notice = !error && signupState?.notice;
   const pending = loginPending || signupPending;
 
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       {/* Brand panel (desktop only) */}
-      <section className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col lg:justify-between">
+      <section className="spotlight relative hidden overflow-hidden bg-night p-12 text-cream lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute -top-32 -right-24 size-[28rem] rounded-full bg-accent/35 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 -left-20 size-[26rem] rounded-full bg-[#f2a65a]/20 blur-3xl" />
 
@@ -41,13 +42,13 @@ export default function LoginPage() {
               <li key={title} className="flex flex-col gap-2">
                 <Icon className="size-5 text-accent" />
                 <p className="font-medium">{title}</p>
-                <p className="text-sm leading-relaxed text-paper/60">{text}</p>
+                <p className="text-sm leading-relaxed text-cream/60">{text}</p>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs text-paper/40">18+ only · Your city, never your exact location</p>
+        <p className="relative text-xs text-cream/40">18+ only · Your city, never your exact location</p>
       </section>
 
       {/* Form */}
@@ -80,6 +81,11 @@ export default function LoginPage() {
           {error && (
             <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="rounded-2xl bg-sage-soft px-4 py-3 text-sm text-sage">
+              {notice}
             </p>
           )}
 

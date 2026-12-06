@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { CITIES, INTENTS, PAUSE_AFTER_DAYS, dateYearsAgo, daysAgo } from "@/lib/options";
 import Link from "next/link";
 import ProfileCard from "@/components/profile-card";
+import CountUp from "@/components/count-up";
 import { CardGridSkeleton, EmptyState, PageHeader } from "@/components/ui";
 import { SearchIcon, SparklesIcon } from "@/components/icons";
 import { getPremium } from "@/lib/premium";
@@ -31,15 +33,14 @@ async function BrowseResults({ searchParams }) {
   await connection();
   const params = await searchParams;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   // My own profile (for two-way gender matching) and whether I'm premium
   const [{ data: me }, premium] = await Promise.all([
-    supabase.from("profiles").select("gender, interested_in").eq("id", user.id).single(),
+    supabase.from("profiles").select("gender, interested_in").eq("id", user.id).maybeSingle(),
     getPremium(supabase, user.id),
   ]);
+  if (!me) redirect("/onboarding"); // signed up but never finished the basics
 
   // Read and clean the filters from the URL
   const minAge = clampAge(params.min_age);
@@ -88,10 +89,10 @@ async function BrowseResults({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <form className="card flex flex-col gap-3 p-3 sm:p-4">
+      <form className="group/search card flex flex-col gap-3 p-3 transition-[box-shadow,border-color] duration-300 focus-within:border-accent/30 focus-within:shadow-lift sm:p-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted transition duration-300 group-focus-within/search:scale-110 group-focus-within/search:text-accent" />
             <input
               name="q"
               defaultValue={q}
@@ -100,7 +101,7 @@ async function BrowseResults({ searchParams }) {
             />
           </div>
           {premium.active ? (
-            <select name="trait" defaultValue={trait} aria-label="Personality" className="field sm:w-60">
+            <select name="trait" defaultValue={trait} aria-label="Personality" className="field transition-[width] duration-500 ease-(--ease-spring) sm:w-60 sm:group-has-[input[name=q]:focus]/search:w-44">
               <option value="">Any personality</option>
               {TRAIT_FILTERS.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -114,7 +115,7 @@ async function BrowseResults({ searchParams }) {
               <span className="flex items-center gap-2">
                 <SparklesIcon className="size-4 text-accent" /> Filter by personality
               </span>
-              <span className="chip bg-ink px-2 py-0.5 text-[11px] text-paper">Premium</span>
+              <span className="chip bg-accent px-2 py-0.5 text-[11px] text-white">Premium</span>
             </Link>
           )}
         </div>
@@ -139,7 +140,9 @@ async function BrowseResults({ searchParams }) {
 
       <div className="flex items-center justify-between gap-4 px-1 text-sm text-ink-soft">
         <p>
-          <span className="font-medium text-ink">{profiles.length}</span>{" "}
+          <span className="font-medium text-ink">
+            <CountUp value={profiles.length} />
+          </span>{" "}
           {profiles.length === 1 ? "person" : "people"}
           {q && <> mentioning &ldquo;{q}&rdquo;</>}
         </p>
@@ -158,8 +161,8 @@ async function BrowseResults({ searchParams }) {
         />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {profiles.map((p) => (
-            <ProfileCard key={p.id} profile={p} />
+          {profiles.map((p, i) => (
+            <ProfileCard key={p.id} profile={p} index={i} />
           ))}
         </div>
       )}

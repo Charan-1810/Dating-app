@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import PhotoSlots from "./photo-slots";
 import { PageHeader, Spinner, Stepper } from "@/components/ui";
 import { ArrowRightIcon } from "@/components/icons";
@@ -34,9 +34,7 @@ export default function PhotosPage() {
 async function PhotoLoader() {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   const { data: photos } = await supabase
     .from("photos")

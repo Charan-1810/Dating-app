@@ -13,7 +13,7 @@ export default function ChoiceGroup({ label, name, options, defaultValue, column
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex cursor-pointer items-center justify-center rounded-2xl border border-line bg-surface px-3 py-3 text-center text-sm font-medium text-ink-soft transition hover:border-ink/25 has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ink/10"
+            className="flex cursor-pointer items-center justify-center rounded-2xl border border-line bg-surface px-3 py-3 text-center text-sm font-medium text-ink-soft transition hover:border-ink/25 has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-white has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ink/10"
           >
             <input
               type="radio"

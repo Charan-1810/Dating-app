@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import ProfileView from "@/components/profile-view";
 import { PageHeader, Spinner } from "@/components/ui";
 import { CameraIcon, CheckIcon, ChevronRightIcon, PencilIcon, ShieldIcon, SparklesIcon } from "@/components/icons";
@@ -20,9 +20,7 @@ export default function Home() {
 async function MyProfile() {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   const { data: profile, error } = await supabase
     .from("profiles")
@@ -56,14 +54,16 @@ async function MyProfile() {
           subtitle="Exactly what others see, in the same order: photos alongside your answers."
         />
 
-        <section className="card p-5">
+        <section className="card-dark animate-rise p-5">
           <div className="flex items-center justify-between">
             <p className="font-medium">Profile strength</p>
             <p className="text-sm text-ink-soft">{score}/4</p>
           </div>
           <div className="mt-3 flex gap-1.5">
-            {checklist.map((c) => (
-              <span key={c.label} className={`h-1.5 flex-1 rounded-full ${c.done ? "bg-accent" : "bg-sand"}`} />
+            {checklist.map((c, i) => (
+              <span key={c.label} className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand">
+                {c.done && <span className="block size-full animate-grow rounded-full bg-accent" style={{ "--i": i + 2 }} />}
+              </span>
             ))}
           </div>
           <ul className="mt-4 flex flex-col">

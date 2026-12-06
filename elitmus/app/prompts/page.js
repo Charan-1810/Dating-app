@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import PromptsForm from "./prompts-form";
 import { PageHeader, Spinner, Stepper } from "@/components/ui";
 
@@ -22,9 +22,7 @@ export default function PromptsPage() {
 async function PromptsLoader() {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   const { data: answers } = await supabase
     .from("prompt_answers")

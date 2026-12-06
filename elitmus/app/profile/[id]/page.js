@@ -2,15 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import ProfileView from "@/components/profile-view";
 import { LikeBackButton } from "@/components/like-button";
 import SafetyMenu from "@/components/safety-menu";
 import { describeTarget } from "@/lib/prompts";
 import { getPremium } from "@/lib/premium";
 import WhyWeMatched from "@/components/why-we-matched";
+import LikesLeft from "@/components/likes-left";
+import MatchBanner from "@/components/match-banner";
+import { mainPhoto } from "@/lib/photos";
 import { Spinner } from "@/components/ui";
-import { ChevronLeftIcon, HeartIcon, MessageIcon, SparklesIcon } from "@/components/icons";
+import { ChevronLeftIcon, HeartIcon } from "@/components/icons";
 
 export default function ProfilePage({ params }) {
   return (
@@ -30,9 +33,7 @@ async function OtherProfile({ params }) {
   await connection();
   const { id } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   const [
     { data: profile, error },
@@ -58,10 +59,12 @@ async function OtherProfile({ params }) {
       .select("id")
       .or(`user_a.eq.${id},user_b.eq.${id}`)
       .maybeSingle(),
-    supabase.from("profiles").select("personality").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("personality, photos(path, position)").eq("id", user.id).maybeSingle(),
     getPremium(supabase, user.id),
   ]);
 
+  // 22P02 = the id in the URL isn't a valid uuid: treat it like any missing profile
+  if (error?.code === "22P02") notFound();
   if (error) throw new Error(error.message);
   if (!profile) notFound();
 
@@ -72,15 +75,13 @@ async function OtherProfile({ params }) {
   return (
     <>
       {match && (
-        <div className="relative animate-rise overflow-hidden rounded-3xl bg-linear-to-br from-accent to-[#f0905f] p-6 text-white shadow-lift">
-          <SparklesIcon className="absolute -top-2 -right-2 size-24 opacity-15" />
-          <p className="font-display text-3xl font-medium">It&apos;s a match!</p>
-          <p className="mt-1 text-white/85">You and {profile.name} liked each other.</p>
-          <Link href={`/chat/${match.id}`} className="btn mt-4 bg-white text-accent-dark hover:bg-white/90">
-            <MessageIcon className="size-4" />
-            Send a message
-          </Link>
-        </div>
+        <MatchBanner
+          matchId={match.id}
+          otherId={id}
+          name={profile.name}
+          myPhoto={mainPhoto(me?.photos)?.path}
+          theirPhoto={mainPhoto(profile.photos)?.path}
+        />
       )}
       {myLike && !theirLike && !match && (
         <div className="card flex items-center gap-3 p-4 text-sm text-ink-soft">
@@ -105,36 +106,13 @@ async function OtherProfile({ params }) {
           </div>
         </div>
       )}
-      {!isMe && !myLike && !theirLike && <LikesLeft left={likesLeft} />}
+      {/* Stays visible after you like them, so the used heart can drain away */}
+      {!isMe && !theirLike && !match && <LikesLeft left={likesLeft} />}
       {!isMe && (
         <WhyWeMatched name={profile.name} mine={me?.personality} theirs={profile.personality} premium={premium.active} />
       )}
       <ProfileView profile={profile} likeTo={canLike ? id : null} />
       {!isMe && <SafetyMenu userId={id} name={profile.name} />}
     </>
-  );
-}
-
-// "●●●○○ 3 likes left today": makes the daily limit feel deliberate, not punishing
-function LikesLeft({ left }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-sand/70 px-4 py-3 text-sm text-ink-soft">
-      <span className="flex gap-1">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <HeartIcon
-            key={i}
-            className={`size-4 ${i < left ? "fill-accent text-accent" : "text-line"}`}
-            strokeWidth={2}
-          />
-        ))}
-      </span>
-      {left > 0 ? (
-        <span>
-          <span className="font-medium text-ink">{left} left today.</span> Tap a heart on what you like and say why.
-        </span>
-      ) : (
-        <span>You&apos;ve used all 5 likes today. Come back tomorrow.</span>
-      )}
-    </div>
   );
 }

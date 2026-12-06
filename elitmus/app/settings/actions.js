@@ -1,16 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { CITIES, GENDERS, INTERESTED_IN, INTENTS } from "@/lib/options";
 
 const isOneOf = (list, value) => list.some((o) => o.value === value);
 
 export async function updateProfile(prevState, formData) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const updates = {
@@ -43,9 +41,7 @@ export async function deleteAccount(prevState, formData) {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   // 1. Photo files live in Storage, which the database cascade doesn't reach, so delete them first

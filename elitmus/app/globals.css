@@ -6,6 +6,7 @@
    into utilities: --color-accent → bg-accent, text-accent, border-accent…
 --------------------------------------------------------------------------- */
 @theme {
+  /* Light pages, with black and red as the accents */
   --color-paper: #faf7f2;        /* page background: warm off-white */
   --color-surface: #ffffff;      /* cards */
   --color-sand: #f3eee6;         /* subtle fills, chips */
@@ -14,22 +15,107 @@
   --color-ink-soft: #57514a;     /* secondary text */
   --color-muted: #8f887f;        /* hints, labels */
 
-  --color-accent: #e0533d;       /* the one brand colour: warm coral */
-  --color-accent-dark: #bf3f2b;
-  --color-accent-soft: #fcebe5;
+  --color-accent: #e03b2f;       /* the brand colour: red */
+  --color-accent-dark: #bd2a20;
+  --color-accent-soft: #fde9e6;
 
   --color-sage: #3d7a58;         /* "active" */
   --color-sage-soft: #e5f0e9;
   --color-sky: #2f62b0;          /* "verified" */
   --color-sky-soft: #e5edf9;
 
+  /* Fixed colours for the black parts (nav bar, login panel, Premium-style cards) */
+  --color-night: #0d0a09;
+  --color-cream: #f5efe8;
+
   --shadow-card: 0 1px 2px rgb(29 26 23 / 0.04), 0 10px 30px -18px rgb(29 26 23 / 0.18);
   --shadow-lift: 0 2px 6px rgb(29 26 23 / 0.06), 0 24px 48px -20px rgb(29 26 23 / 0.32);
 
-  --animate-rise: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Motion. One "spring-like" easing for everything that arrives. */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.6s var(--ease-spring) both;
+  --animate-pop: pop 0.5s var(--ease-spring) both;
+  --animate-toast: toast 0.55s var(--ease-spring) both;
+  --animate-bubble-mine: bubble-mine 0.4s var(--ease-spring) both;
+  --animate-bubble-theirs: bubble-theirs 0.4s var(--ease-spring) both;
+  --animate-grow: grow 0.9s var(--ease-spring) both;
+  --animate-heartbeat: heartbeat 1s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-drain: drain 0.7s 0.85s var(--ease-spring) both;
+  --animate-badge: badge 0.55s var(--ease-spring) both;
+  --animate-typing: typing 1.1s ease-in-out infinite;
+  --animate-breathe: breathe 2.8s ease-in-out infinite;
+  --animate-match-left: match-left 0.75s var(--ease-spring) both;
+  --animate-match-right: match-right 0.75s var(--ease-spring) both;
+  --animate-match-burst: match-burst 0.9s 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
   @keyframes rise {
-    from { opacity: 0; transform: translateY(10px); }
+    /* Only opacity + transform: the GPU can animate these without repainting */
+    from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92) translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast {
+    from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Your message rises out of the text box */
+  @keyframes bubble-mine {
+    from { opacity: 0; transform: translate(12px, 28px) scale(0.85); transform-origin: bottom right; }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  /* The heart you just used empties out */
+  @keyframes drain {
+    0% { transform: scale(1); opacity: 1; }
+    35% { transform: scale(1.45); opacity: 1; }
+    100% { transform: translateY(-8px) scale(0); opacity: 0; }
+  }
+  @keyframes badge {
+    0% { transform: scale(0.4); }
+    50% { transform: scale(1.3); }
+    75% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+  }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.45; }
+    50% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes match-left {
+    from { transform: translateX(-70vw) rotate(-30deg); opacity: 0; }
+    to { transform: rotate(-8deg); opacity: 1; }
+  }
+  @keyframes match-right {
+    from { transform: translateX(70vw) rotate(30deg); opacity: 0; }
+    to { transform: rotate(8deg); opacity: 1; }
+  }
+  @keyframes match-burst {
+    from { transform: rotate(var(--a)) translateY(0) scale(0.2); opacity: 1; }
+    to { transform: rotate(var(--a)) translateY(-120px) scale(1); opacity: 0; }
+  }
+  @keyframes bubble-theirs {
+    from { opacity: 0; transform: translateX(-16px) scale(0.94); transform-origin: bottom left; }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.18); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.12); }
   }
 }
 
@@ -60,10 +146,10 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-ink text-paper hover:bg-ink/85;
+    @apply bg-accent text-white shadow-[0_8px_20px_-8px_rgb(224_59_47/0.55)] hover:bg-accent-dark;
   }
   .btn-accent {
-    @apply bg-accent text-white shadow-[0_8px_20px_-8px_rgb(224_83_61/0.6)] hover:bg-accent-dark;
+    @apply bg-accent text-white shadow-[0_8px_20px_-8px_rgb(224_59_47/0.55)] hover:bg-accent-dark;
   }
   .btn-outline {
     @apply border border-line bg-surface text-ink hover:border-ink/25 hover:bg-paper;
@@ -90,6 +176,41 @@
   .eyebrow {
     @apply text-[11px] font-semibold tracking-[0.16em] text-muted uppercase;
   }
+  /* Anything inside .dark-zone / .card-dark gets the black-and-red palette:
+     the same utility classes (text-ink, bg-sand, border-line…) just resolve to dark values. */
+  .dark-zone,
+  .card-dark {
+    --color-paper: #15100f;
+    --color-surface: #1d1715;
+    --color-sand: #2a2220;
+    --color-line: #3a2f2b;
+    --color-ink: #f5efe8;
+    --color-ink-soft: #c4b9ae;
+    --color-muted: #8c8178;
+    --color-accent-dark: #ff7b6b;
+    --color-accent-soft: #3d1714;
+    --color-sage: #6cc394;
+    --color-sage-soft: #16291f;
+    --color-sky: #7aa7f0;
+    --color-sky-soft: #152036;
+    color: var(--color-ink);
+  }
+  /* The Premium-card look: black with a soft red glow in the corner */
+  .card-dark {
+    @apply relative isolate overflow-hidden rounded-3xl border border-white/5 shadow-lift;
+    background: var(--color-night);
+  }
+  .card-dark::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    background: radial-gradient(35% 35% at 75% 25%, rgb(224 59 47 / 0.32) 0%, transparent 70%);
+    animation: glow-drift 14s ease-in-out infinite alternate;
+    will-change: transform; /* keeps the drifting glow on its own GPU layer */
+    pointer-events: none;
+  }
+
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium;
   }
@@ -107,3 +228,169 @@ body {
 ::selection {
   @apply bg-accent-soft text-ink;
 }
+
+/* ---------------------------------------------------------------------------
+   Motion
+--------------------------------------------------------------------------- */
+
+/* Stagger: put style={{ "--i": index }} on an element (or a parent) and
+   anything using animate-rise / animate-grow inside it arrives in sequence. */
+.animate-rise,
+.animate-pop,
+.animate-grow {
+  animation-delay: calc(min(var(--i, 0), 12) * 55ms);
+}
+.animate-grow {
+  transform-origin: left;
+}
+
+/* Buttons lift a little on hover */
+.btn-primary,
+.btn-accent {
+  transition-property: transform, background-color, box-shadow, filter;
+}
+.btn-primary:hover,
+.btn-accent:hover {
+  transform: translateY(-1px);
+}
+
+/* Loading placeholders: a soft light sweep instead of blinking */
+.skeleton {
+  background: linear-gradient(100deg, var(--color-sand) 30%, #fbf8f3 50%, var(--color-sand) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to { background-position: -150% 0; }
+}
+
+@keyframes glow-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-18%, 14%) scale(1.15); }
+}
+
+/* A sheen that sweeps across once (used on "It's a match!") */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: sweep 1.1s 0.35s var(--ease-spring) both;
+  pointer-events: none;
+}
+@keyframes sweep {
+  to { transform: translateX(100%); }
+}
+
+/* Browse cards lean toward the mouse, with a soft glare following it
+   (components/interactive-card.js sets --rx/--ry/--gx/--gy). */
+.tilt-card {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s var(--ease-spring), box-shadow 0.3s;
+}
+.tilt-card[data-tilting] {
+  transition: transform 0.12s ease-out, box-shadow 0.3s;
+}
+.tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.3), transparent 45%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tilt-card[data-tilting]::after {
+  opacity: 1;
+}
+
+/* Black panels: a red light follows the mouse (components/spotlight.js sets --mx/--my) */
+.spotlight {
+  isolation: isolate;
+}
+.card-dark::after,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(224 59 47 / 0.26), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.card-dark:hover::after,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Trait meters fill to their strength (--fill, 0–1) */
+.meter-fill {
+  transform-origin: left;
+  transform: scaleX(var(--fill, 1));
+  animation: meter 1.1s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 250ms);
+}
+@keyframes meter {
+  from { transform: scaleX(0); }
+}
+
+/* The Verified tick draws itself in */
+.verified-tick {
+  stroke-dasharray: 9;
+  stroke-dashoffset: 9;
+  animation: draw-tick 0.6s 0.3s var(--ease-spring) forwards;
+}
+@keyframes draw-tick {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Scroll reveal: in browsers with scroll-driven animations, profile sections (and the
+   trait meters) animate as they scroll into view, driven by scrolling itself, with no
+   JavaScript. Other browsers simply show them (meters still fill on load). */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(40px) scale(0.97); }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+  .reveal .meter-fill {
+    animation: meter linear both;
+    animation-timeline: view();
+    animation-range: entry calc(20% + var(--i, 0) * 8%) cover calc(40% + var(--i, 0) * 8%);
+  }
+}
+
+/* No page-wide view transitions on purpose: React waits for each one to finish before
+   showing new content, which added ~450 ms to every click. The entrance animations
+   above (animate-rise etc.) run alongside loading instead, so they never delay anything. */
+
+/* Respect "reduce motion" in the OS: no movement, just instant changes */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Scroll-driven ones: switch off entirely (content simply shows, meters show full) */
+  .reveal,
+  .reveal .meter-fill {
+    animation: none !important;
+  }
+}
+

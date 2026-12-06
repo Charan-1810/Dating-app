@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { mainPhoto } from "@/lib/photos";
 import { describeTarget } from "@/lib/prompts";
 import { Avatar, Spinner } from "@/components/ui";
@@ -27,9 +27,7 @@ async function ChatLoader({ params }) {
   await connection();
   const { matchId } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   // RLS only returns this match if I'm in it, so anyone else gets a 404
   const { data: match } = await supabase

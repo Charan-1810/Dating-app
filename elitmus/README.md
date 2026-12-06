@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Intent
 
-## Getting Started
+A dating app that rewards intention, not swiping. Built with Next.js 16 (App Router) and Supabase
+(Postgres, Auth, Storage, Realtime). See [`../PRODUCT.md`](../PRODUCT.md) for the product brief.
 
-First, run the development server:
+## What's in the app
+
+| Route | What it does |
+|---|---|
+| `/login` | Email + password sign-up / log-in, 18+ notice |
+| `/onboarding` | Basics (name, DOB with 18+ check, gender, interested in, city, intent), opt-in eLitmus verification |
+| `/photos` | Up to 3 photos (Supabase Storage, 5 MB each) |
+| `/personality` | Random, balanced 15-question scenario quiz from a 100-question bank; retake once every 7 days |
+| `/prompts` | Up to 3 prompts, no character limit |
+| `/` | Your profile, exactly as others see it, with a profile-strength checklist |
+| `/browse` | Search answers + filters (age, city, intent; personality for Premium). Hides profiles inactive 14+ days |
+| `/profile/[id]` | Full profile; like a photo/answer with a required note (5 likes a day); report / block |
+| `/likes` | Who liked you, new matches, and conversations with "your turn" markers |
+| `/chat/[matchId]` | Live chat (Realtime) with shared chat themes |
+| `/premium` | Demo checkout (no real payments): "Why you might click" and the personality filter |
+| `/settings` | Edit basics, delete account (removes all data and photos) |
+| `/legal` | Terms, privacy and grievance contact |
+
+## Setup
+
+1. **Install:** `npm install`
+2. **Environment:** create `.env.local` (never commit it):
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable / anon key>
+   ```
+3. **Database:** run the SQL in Supabase → SQL Editor, in order:
+   - Steps 1–10 (profiles, photos + `photos` storage bucket, prompt_answers, likes, matches,
+     messages, blocks, reports, RLS policies, `liked_me`, `likes_sent_today`):
+     **not yet in this repo.** Export them from the live project (see below) and save as
+     `supabase/step-01-10-base.sql`.
+   - `supabase/step-11-12.sql`: activity tracking, eLitmus verification, account deletion, quiz retake limit
+   - `supabase/step-13-premium.sql`: subscriptions (demo payments)
+   - `supabase/step-14-chat-theme.sql`: shared chat themes
+   - `supabase/step-15-ember-theme.sql`: adds the Ember (black and red) chat theme
+4. **Realtime:** `likes`, `messages` and `matches` must be in the `supabase_realtime` publication
+   (step 14 adds `matches`).
+5. **Run:** `npm run dev`, then open http://localhost:3000
+
+### Exporting the base schema
+
+With the [Supabase CLI](https://supabase.com/docs/guides/cli):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db dump --schema public > supabase/schema-full.sql
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Demo data
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+node --env-file=.env.local scripts/seed-demo.mjs               # create demo profiles
+node --env-file=.env.local scripts/seed-demo.mjs --personality # give them quiz answers
+node --env-file=.env.local scripts/seed-demo.mjs --photos      # re-upload seed photos
+node --env-file=.env.local scripts/seed-demo.mjs --delete      # remove them (do this before a real launch)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+- `npm run dev`: development server
+- `npm run build` / `npm start`: production build and server
+- `npm run lint`: ESLint
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import the repo, set **Root Directory** to `elitmus`, add the two environment variables above,
+and deploy. In Supabase → Authentication → URL Configuration, add the deployed URL to the
+Site URL / redirect URLs so confirmation emails link back to the app.

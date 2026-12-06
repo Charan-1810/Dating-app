@@ -8,10 +8,24 @@ export default function PersonalityForm({ questions }) {
   const [state, formAction, pending] = useActionState(savePersonality, null);
   const [answered, setAnswered] = useState(0);
 
-  // Any radio change bubbles up to the form: recount from the form's current values
+  // Any radio change bubbles up to the form: recount from the form's current values,
+  // then glide to the next unanswered question so the quiz flows like a conversation.
   function handleChange(e) {
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const data = new FormData(form);
     setAnswered(questions.filter((q) => data.get(q.id)).length);
+
+    const current = questions.findIndex((q) => q.id === e.target.name);
+    const next = questions.findIndex((q, i) => i > current && !data.get(q.id));
+    if (current >= 0 && next >= 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        form.querySelector(`[data-question="${questions[next].id}"]`)?.scrollIntoView({
+          behavior: reduce ? "auto" : "smooth",
+          block: "center",
+        });
+      }, 280); // a beat to see your choice land first
+    }
   }
 
   const total = questions.length;
@@ -22,8 +36,22 @@ export default function PersonalityForm({ questions }) {
       <input type="hidden" name="quiz" value={questions.map((q) => q.id).join(",")} />
 
       {questions.map((q, i) => (
-        <fieldset key={q.id} className="card animate-rise p-5 sm:p-6">
+        <fieldset
+          key={q.id}
+          data-question={q.id}
+          style={{ "--i": Math.min(i, 3) }}
+          className="group/q card relative animate-rise scroll-mt-24 p-5 transition-[border-color,box-shadow] duration-300 has-[:checked]:border-accent/30 sm:p-6"
+        >
           <legend className="sr-only">{q.text}</legend>
+          {/* Answered: a check pops in (pure CSS, driven by the checked radio) */}
+          <span
+            aria-hidden
+            className="absolute top-4 right-4 grid size-7 scale-0 place-items-center rounded-full bg-accent text-white opacity-0 transition duration-500 ease-(--ease-spring) group-has-[:checked]/q:scale-100 group-has-[:checked]/q:opacity-100"
+          >
+            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12 5 5 9-10" />
+            </svg>
+          </span>
           <p className="eyebrow">
             Question {i + 1} of {total}
           </p>
@@ -56,19 +84,12 @@ export default function PersonalityForm({ questions }) {
 
       {/* Sticky footer: progress + submit, always in reach while scrolling */}
       <div className="sticky bottom-20 z-30 md:bottom-4">
-        <div className="card flex items-center gap-4 p-3 pl-5 shadow-lift">
-          <div className="flex flex-1 flex-col gap-1.5">
-            <p className="text-sm">
-              <span className="font-medium">{answered}</span>
-              <span className="text-ink-soft"> of {total} answered</span>
-            </p>
-            <div className="h-1.5 overflow-hidden rounded-full bg-sand">
-              <div
-                className="h-full rounded-full bg-accent transition-all duration-500"
-                style={{ width: `${(answered / total) * 100}%` }}
-              />
-            </div>
-          </div>
+        <div className="card flex items-center gap-4 p-3 pl-4 shadow-lift">
+          <ProgressRing value={answered} total={total} />
+          <p className="flex-1 text-sm">
+            <span className="font-medium">{answered}</span>
+            <span className="text-ink-soft"> of {total} answered</span>
+          </p>
           <button disabled={pending} className="btn btn-primary py-3">
             {pending ? "Saving…" : "See my traits"}
           </button>
@@ -77,3 +98,33 @@ export default function PersonalityForm({ questions }) {
     </form>
   );
 }
+
+// Circular progress: the red arc grows as you answer (stroke-dashoffset transition)
+function ProgressRing({ value, total }) {
+  const R = 18;
+  const C = 2 * Math.PI * R;
+  const done = value === total;
+  return (
+    <span className="relative grid size-12 shrink-0 place-items-center">
+      <svg viewBox="0 0 44 44" className="absolute inset-0 size-12 -rotate-90">
+        <circle cx="22" cy="22" r={R} fill="none" stroke="var(--color-sand)" strokeWidth="4" />
+        <circle
+          cx="22"
+          cy="22"
+          r={R}
+          fill="none"
+          stroke="var(--color-accent)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={C}
+          strokeDashoffset={C * (1 - value / total)}
+          className="transition-[stroke-dashoffset] duration-700 ease-(--ease-spring)"
+        />
+      </svg>
+      <span key={value} className={`animate-pop text-xs font-semibold ${done ? "text-accent" : ""}`}>
+        {done ? "✓" : value}
+      </span>
+    </span>
+  );
+}
+

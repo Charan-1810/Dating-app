@@ -67,6 +67,19 @@ export const CHAT_THEMES = [
     bar: "rgba(22,26,36,0.94)",
   },
   {
+    // Black and red, like the Premium card
+    id: "ember",
+    name: "Ember",
+    bg: `${dots("rgba(229,69,58,0.08)")}, radial-gradient(120% 60% at 100% 0%, rgba(229,69,58,0.16) 0%, transparent 60%), linear-gradient(180deg, #110d0c 0%, #0b0807 100%)`,
+    mine: "linear-gradient(135deg, #d83a2f, #f0644f)",
+    mineText: "#ffffff",
+    theirs: "#221b19",
+    theirsText: "#f5efe8",
+    theirsBorder: "#3a2f2b",
+    muted: "#8c8178",
+    bar: "rgba(17,13,12,0.94)",
+  },
+  {
     id: "classic",
     name: "Classic",
     bg: "#faf7f2",

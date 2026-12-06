@@ -2,6 +2,7 @@ import { Geist, Geist_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
 import NavBar from "@/components/nav-bar";
+import Spotlight from "@/components/spotlight";
 import { APP_NAME, TAGLINE } from "@/lib/brand";
 
 const geistSans = Geist({
@@ -28,7 +29,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#faf7f2",
+  themeColor: "#0d0a09",
 };
 
 export default function RootLayout({ children }) {
@@ -43,6 +44,7 @@ export default function RootLayout({ children }) {
           <NavBar />
         </Suspense>
         {children}
+        <Spotlight />
       </body>
     </html>
   );

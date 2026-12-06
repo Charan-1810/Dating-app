@@ -2,16 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 // Demo checkout. In production this would NOT be callable from the app:
 // the payment gateway (e.g. Razorpay) calls a webhook after a successful payment,
 // we verify its signature, and only then extend the subscription.
 export async function activatePremium() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const { error } = await supabase.rpc("activate_demo_premium");

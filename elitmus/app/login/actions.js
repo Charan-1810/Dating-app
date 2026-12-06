@@ -18,13 +18,18 @@ export async function login(prevState, formData) {
 export async function signup(prevState, formData) {
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: formData.get("email"),
     password: formData.get("password"),
   });
 
   if (error) return { error: error.message };
-  redirect("/");
+  // With "Confirm email" switched on in Supabase, sign-up gives no session yet.
+  // Without this message the user would silently land back on /login.
+  if (!data.session) {
+    return { notice: "Almost there! Check your inbox and click the link to confirm your email, then log in." };
+  }
+  redirect("/onboarding");
 }
 
 export async function logout() {

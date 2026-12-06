@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import PersonalityForm from "./personality-form";
 import { getTraits, pickQuiz, QUESTIONS, QUIZ_LENGTH, RETAKE_AFTER_DAYS } from "@/lib/questions";
 import { daysAgo } from "@/lib/options";
@@ -22,9 +22,7 @@ export default function PersonalityPage() {
 async function PersonalityLoader() {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   const { data: profile, error } = await supabase
     .from("profiles")

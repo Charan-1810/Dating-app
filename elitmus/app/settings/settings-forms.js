@@ -34,8 +34,8 @@ export default function SettingsForms({ email, profile }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Account info (read-only) */}
-      <section className="card flex items-center gap-4 p-5">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink font-display text-xl text-paper">
+      <section className="card-dark flex items-center gap-4 p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent font-display text-xl text-white">
           {profile.name[0]}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

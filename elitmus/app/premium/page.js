@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { ALWAYS_FREE, PREMIUM_FEATURES, PREMIUM_PRICE, formatDateIST, getPremium } from "@/lib/premium";
 import { PageHeader, Spinner } from "@/components/ui";
 import { HeartIcon, ShieldIcon, SparklesIcon } from "@/components/icons";
@@ -27,15 +27,13 @@ export default function PremiumPage() {
 async function PremiumContent() {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const premium = await getPremium(supabase, user.id);
 
   return (
     <div className="flex flex-col gap-5">
       {/* Plan card */}
-      <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-paper shadow-lift sm:p-8">
+      <section className="spotlight relative overflow-hidden rounded-3xl bg-night p-6 text-cream shadow-lift sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-accent/40 blur-3xl" />
         <div className="relative flex flex-col gap-6">
           <div className="flex items-start justify-between gap-4">
@@ -43,14 +41,14 @@ async function PremiumContent() {
               <p className="flex items-center gap-2 font-display text-3xl">
                 <SparklesIcon className="size-6 text-accent" /> Premium
               </p>
-              <p className="mt-1 text-sm text-paper/60">For people who want to know why, not just who</p>
+              <p className="mt-1 text-sm text-cream/60">For people who want to know why, not just who</p>
             </div>
             {premium.active ? (
               <span className="chip bg-accent text-white">Active</span>
             ) : (
               <p className="text-right">
                 <span className="font-display text-4xl">₹{PREMIUM_PRICE}</span>
-                <span className="block text-xs text-paper/60">per month</span>
+                <span className="block text-xs text-cream/60">per month</span>
               </p>
             )}
           </div>
@@ -61,7 +59,7 @@ async function PremiumContent() {
                 <SparklesIcon className="mt-0.5 size-4 shrink-0 text-accent" />
                 <span>
                   <span className="font-medium">{f.title}</span>
-                  <span className="block text-sm leading-relaxed text-paper/65">{f.text}</span>
+                  <span className="block text-sm leading-relaxed text-cream/65">{f.text}</span>
                 </span>
               </li>
             ))}
@@ -73,7 +71,7 @@ async function PremiumContent() {
                 You&apos;re on Premium until <span className="font-medium">{formatDateIST(premium.until)}</span>.
               </p>
               <div className="flex flex-wrap gap-2">
-                <Link href="/browse" className="btn bg-paper text-ink hover:bg-paper/90">
+                <Link href="/browse" className="btn bg-cream text-night hover:bg-cream/90">
                   Try the personality filter
                 </Link>
               </div>

@@ -31,27 +31,85 @@ export default function ChatRoom({ matchId, userId, initialMessages, otherName, 
   const [error, setError] = useState(null);
   const bottomRef = useRef(null);
   const { theme } = useChatTheme();
+  const channelRef = useRef(null);
+  const [otherTyping, setOtherTyping] = useState(false);
+  const [seenAt, setSeenAt] = useState(null); // they've seen my messages up to this time
 
-  // Live: receive new messages in this match
+  // Tell the other person "I've seen everything up to the newest message I have".
+  // Broadcast only: live between the two open chats, nothing stored in the database.
+  const messagesRef = useRef(messages);
   useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+  function sendSeen() {
+    const latest = messagesRef.current.at(-1)?.created_at;
+    if (latest && document.visibilityState === "visible") {
+      channelRef.current?.send({ type: "broadcast", event: "seen", payload: { at: latest } });
+    }
+  }
+
+  // Live: new messages (database), plus typing / seen (broadcast) and who's here (presence)
+  useEffect(() => {
+    let typingTimer;
     const channel = supabase
-      .channel(`chat:${matchId}`)
+      .channel(`chat:${matchId}`, { config: { presence: { key: userId } } })
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` },
-        (payload) => setMessages((prev) => appendUnique(prev, payload.new))
+        (payload) => {
+          setMessages((prev) => appendUnique(prev, payload.new));
+          if (payload.new.sender_id !== userId) {
+            setOtherTyping(false);
+            // I'm looking at the chat, so their new message is seen right away
+            setTimeout(sendSeen, 50);
+          }
+        }
       )
-      .subscribe();
+      .on("broadcast", { event: "typing" }, () => {
+        setOtherTyping(true);
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => setOtherTyping(false), 3500);
+      })
+      .on("broadcast", { event: "seen" }, ({ payload }) => {
+        setSeenAt((prev) => (!prev || payload.at > prev ? payload.at : prev));
+      })
+      // When the other person opens the chat, tell them what I've seen (and vice versa)
+      .on("presence", { event: "join" }, ({ key }) => {
+        if (key !== userId) sendSeen();
+      })
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          await channel.track({ online_at: new Date().toISOString() });
+          sendSeen();
+        }
+      });
+    channelRef.current = channel;
 
     return () => {
+      clearTimeout(typingTimer);
+      channelRef.current = null;
       supabase.removeChannel(channel);
     };
-  }, [supabase, matchId]);
+  }, [supabase, matchId, userId]);
 
-  // Scroll to the newest message whenever the list changes
+  // "typing…" goes out at most every 1.5 s while you type
+  const lastTypingRef = useRef(0);
+  function onType(value) {
+    setText(value);
+    if (value.trim() && Date.now() - lastTypingRef.current > 1500) {
+      lastTypingRef.current = Date.now();
+      channelRef.current?.send({ type: "broadcast", event: "typing", payload: {} });
+    }
+  }
+
+  // Scroll to the newest message whenever the list (or the typing bubble) changes
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, otherTyping]);
+
+  // My newest message, for the "Seen" tick
+  const lastMine = messages.findLast((m) => m.sender_id === userId);
+  const lastMineSeen = lastMine && seenAt && lastMine.created_at <= seenAt;
 
   async function send(e) {
     e.preventDefault();
@@ -97,8 +155,8 @@ export default function ChatRoom({ matchId, userId, initialMessages, otherName, 
           return (
             <div
               key={m.id}
-              className={`max-w-[78%] animate-rise rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${firstOfGroup ? "mt-2" : ""} ${
-                mine ? "self-end rounded-br-lg" : "self-start rounded-bl-lg border"
+              className={`max-w-[78%] rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${firstOfGroup ? "mt-2" : ""} ${
+                mine ? "animate-bubble-mine self-end rounded-br-lg" : "animate-bubble-theirs self-start rounded-bl-lg border"
               }`}
               style={
                 mine
@@ -114,6 +172,29 @@ export default function ChatRoom({ matchId, userId, initialMessages, otherName, 
           );
         })}
 
+        {lastMineSeen && (
+          <p className="-mt-0.5 animate-pop self-end pr-1 text-[11px] font-medium" style={{ color: theme.muted }}>
+            ✓✓ Seen
+          </p>
+        )}
+
+        {/* The other person is typing: three bouncing dots in one of their bubbles */}
+        {otherTyping && (
+          <div
+            aria-label={`${otherName} is typing`}
+            className="mt-2 flex animate-bubble-theirs gap-1 self-start rounded-3xl rounded-bl-lg border px-4 py-3.5"
+            style={{ background: theme.theirs, borderColor: theme.theirsBorder }}
+          >
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="size-2 animate-typing rounded-full"
+                style={{ background: theme.muted, animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </div>
+        )}
+
         <div ref={bottomRef} />
       </div>
 
@@ -126,7 +207,7 @@ export default function ChatRoom({ matchId, userId, initialMessages, otherName, 
       >
         <input
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => onType(e.target.value)}
           placeholder={`Message ${otherName}…`}
           maxLength={2000}
           className="field rounded-full py-3"

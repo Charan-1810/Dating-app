@@ -1,6 +1,7 @@
 // Small shared building blocks used across pages.
 // No "use client" and no hooks, so they work in both server and client components.
 import Link from "next/link";
+import Image from "next/image";
 import { APP_NAME } from "@/lib/brand";
 import { photoUrl } from "@/lib/photos";
 import { CheckIcon, VerifiedIcon } from "./icons";
@@ -16,7 +17,7 @@ export function Wordmark({ className = "text-2xl" }) {
 
 export function PageHeader({ eyebrow, title, subtitle, children }) {
   return (
-    <header className="mb-6 flex flex-col gap-2 sm:mb-8">
+    <header className="mb-6 flex animate-rise flex-col gap-2 sm:mb-8">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1 className="font-display text-[2rem] leading-[1.1] font-medium tracking-tight text-balance sm:text-[2.5rem]">
         {title}
@@ -40,7 +41,7 @@ export function ActiveBadge() {
   return (
     <span className="chip bg-sage-soft text-sage">
       <span className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-sage opacity-40" />
+        <span className="absolute inline-flex size-full animate-breathe rounded-full bg-sage" />
         <span className="relative inline-flex size-2 rounded-full bg-sage" />
       </span>
       Active this week
@@ -50,7 +51,10 @@ export function ActiveBadge() {
 
 export function Avatar({ path, name, className = "size-10" }) {
   if (path) {
-    return <img src={photoUrl(path)} alt="" className={`${className} shrink-0 rounded-full object-cover`} />;
+    // 96px covers every avatar size in the app (up to 68px) on high-density screens
+    return (
+      <Image src={photoUrl(path)} alt="" width={96} height={96} className={`${className} shrink-0 rounded-full object-cover`} />
+    );
   }
   return (
     <span className={`${className} grid shrink-0 place-items-center rounded-full bg-sand font-display text-ink-soft`}>
@@ -87,11 +91,11 @@ export function CardGridSkeleton({ count = 6 }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="card overflow-hidden">
-          <div className="aspect-[4/5] animate-pulse bg-sand" />
+        <div key={i} className="card animate-rise overflow-hidden" style={{ "--i": i }}>
+          <div className="skeleton aspect-[4/5]" />
           <div className="flex flex-col gap-2 p-4">
-            <div className="h-3 w-4/5 animate-pulse rounded-full bg-sand" />
-            <div className="h-3 w-1/2 animate-pulse rounded-full bg-sand" />
+            <div className="skeleton h-3 w-4/5 rounded-full" />
+            <div className="skeleton h-3 w-1/2 rounded-full" />
           </div>
         </div>
       ))}
@@ -116,7 +120,7 @@ export function Stepper({ current, linked = true }) {
         const dot = (
           <span
             className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition ${
-              active ? "bg-ink text-paper" : done ? "bg-accent text-white" : "border border-line bg-surface text-muted"
+              active ? "bg-accent text-white ring-4 ring-accent/25" : done ? "bg-accent text-white" : "border border-line bg-surface text-muted"
             }`}
           >
             {done ? <CheckIcon className="size-3.5" /> : i + 1}

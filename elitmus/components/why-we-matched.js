@@ -21,7 +21,7 @@ export default function WhyWeMatched({ name, mine, theirs, premium }) {
           </span>
           <span className="text-sm text-ink-soft">See which ones, and why you might click · Premium</span>
         </span>
-        <span className="chip shrink-0 bg-ink px-3 text-xs text-paper transition group-hover:bg-accent">Unlock</span>
+        <span className="chip shrink-0 bg-accent px-3 text-xs text-white transition group-hover:brightness-110">Unlock</span>
       </Link>
     );
   }

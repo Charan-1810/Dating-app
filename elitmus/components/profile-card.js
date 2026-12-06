@@ -1,26 +1,30 @@
-import Link from "next/link";
+import Image from "next/image";
 import { getAge, isActiveThisWeek } from "@/lib/options";
 import { getTraits } from "@/lib/questions";
 import { mainPhoto, photoUrl } from "@/lib/photos";
 import { MapPinIcon, VerifiedIcon } from "./icons";
+import InteractiveCard from "./interactive-card";
 
-export default function ProfileCard({ profile }) {
+export default function ProfileCard({ profile, index = 0 }) {
   const photo = mainPhoto(profile.photos);
   const traits = getTraits(profile.personality).slice(0, 2);
   // A line of what they wrote: browse is about words, not just faces
   const snippet = profile.prompt_answers?.[0]?.answer;
 
   return (
-    <Link
+    <InteractiveCard
       href={`/profile/${profile.id}`}
-      className="group card flex animate-rise flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      index={index}
+      className="group card flex h-full flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lift active:scale-[0.98]"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-sand">
         {photo ? (
-          <img
+          <Image
             src={photoUrl(photo.path)}
             alt={profile.name}
-            className="size-full object-cover transition duration-700 group-hover:scale-[1.04]"
+            fill
+            sizes="(min-width: 1024px) 320px, 50vw"
+            className="object-cover transition duration-700 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="grid size-full place-items-center font-display text-6xl text-muted">{profile.name[0]}</div>
@@ -29,7 +33,10 @@ export default function ProfileCard({ profile }) {
 
         {isActiveThisWeek(profile.last_active_at) && (
           <span className="chip absolute top-3 left-3 bg-white/90 px-2.5 py-0.5 text-[11px] text-sage backdrop-blur">
-            <span className="size-1.5 rounded-full bg-sage" />
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-breathe rounded-full bg-sage" />
+              <span className="relative size-1.5 rounded-full bg-sage" />
+            </span>
             Active
           </span>
         )}
@@ -65,6 +72,6 @@ export default function ProfileCard({ profile }) {
           )}
         </div>
       )}
-    </Link>
+    </InteractiveCard>
   );
 }

@@ -37,7 +37,12 @@ export function ChatThemeProvider({ matchId, initialTheme, children }) {
     const { error } = await supabase.rpc("set_chat_theme", { p_match_id: matchId, p_theme: newId });
     if (error) {
       setThemeId(previous);
-      setError("Couldn't change the theme. Try again.");
+      // 23514 = the database's list of allowed themes doesn't include this one yet
+      setError(
+        error.code === "23514"
+          ? "This theme needs a database update first (supabase/step-15-ember-theme.sql)."
+          : "Couldn't change the theme. Try again."
+      );
       setTimeout(() => setError(null), 4000); // hide the message after 4 seconds
     }
   }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -26,3 +27,14 @@ export async function createClient() {
     }
   );
 }
+
+// Who's logged in. getClaims() checks the login token's signature locally
+// (the project uses asymmetric ES256 keys), so there's no network round trip,
+// unlike getUser(), which asks Supabase's servers every time (~300 ms).
+// cache() means a page that asks several times only does the work once.
+export const getCurrentUser = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  return claims ? { id: claims.sub, email: claims.email } : null;
+});

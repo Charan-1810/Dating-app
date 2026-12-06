@@ -712,6 +712,29 @@ export function getTraits(answers) {
     .map(([trait, score]) => TRAIT_LABELS[trait][score > 0 ? "high" : "low"]);
 }
 
+// Same top traits as getTraits, plus how strong each one is (0–1): how consistently
+// their answers leaned that way. Drives the animated meters on a profile.
+export function getTraitStrengths(answers) {
+  if (!answers) return [];
+  const scores = {};
+  const counts = {};
+  for (const [questionId, optionId] of Object.entries(answers)) {
+    const question = QUESTION_BY_ID[questionId];
+    const option = question?.options.find((o) => o.id === optionId);
+    if (!option) continue;
+    scores[question.trait] = (scores[question.trait] ?? 0) + option.score;
+    counts[question.trait] = (counts[question.trait] ?? 0) + 1;
+  }
+  return Object.entries(scores)
+    .filter(([, score]) => score !== 0)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 3)
+    .map(([trait, score]) => ({
+      label: TRAIT_LABELS[trait][score > 0 ? "high" : "low"],
+      strength: Math.abs(score) / counts[trait],
+    }));
+}
+
 // A few of the person's actual answers to show on their profile,
 // from different traits so they say different things about them.
 export function sampleAnswers(answers, count = 2) {

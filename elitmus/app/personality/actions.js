@@ -1,16 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { QUESTIONS, validateQuiz, RETAKE_AFTER_DAYS } from "@/lib/questions";
 
 const BANK_IDS = new Set(QUESTIONS.map((q) => q.id));
 
 export async function savePersonality(prevState, formData) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   // Which questions were in this quiz (a hidden field), and what was picked for each
