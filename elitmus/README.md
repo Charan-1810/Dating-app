@@ -38,6 +38,7 @@ A dating app that rewards intention, not swiping. Built with Next.js 16 (App Rou
    - `supabase/step-13-premium.sql`: subscriptions (demo payments)
    - `supabase/step-14-chat-theme.sql`: shared chat themes
    - `supabase/step-15-ember-theme.sql`: adds the Ember (black and red) chat theme
+   - `supabase/step-16-verify-later.sql`: "Verify with eLitmus" button in Settings
 4. **Realtime:** `likes`, `messages` and `matches` must be in the `supabase_realtime` publication
    (step 14 adds `matches`).
 5. **Run:** `npm run dev`, then open http://localhost:3000
@@ -53,6 +54,9 @@ npx supabase db dump --schema public > supabase/schema-full.sql
 ```
 
 ## Demo data
+
+For testing only: the 13 demo accounts share one password (in the script), so anyone could log
+in as them. The live project has none; don't seed it again in production.
 
 ```bash
 node --env-file=.env.local scripts/seed-demo.mjs               # create demo profiles
@@ -70,5 +74,13 @@ node --env-file=.env.local scripts/seed-demo.mjs --delete      # remove them (do
 ## Deploying (Vercel)
 
 Import the repo, set **Root Directory** to `elitmus`, add the two environment variables above,
-and deploy. In Supabase → Authentication → URL Configuration, add the deployed URL to the
-Site URL / redirect URLs so confirmation emails link back to the app.
+and deploy. Then in Supabase → **Authentication**:
+
+- **URL Configuration:** set **Site URL** to the deployed URL, and add both
+  `https://<your-app>/auth/confirm` and `http://localhost:3000/auth/confirm` to **Redirect URLs**.
+  The confirmation email links to `/auth/confirm`, which logs the user straight in.
+- **Emails → Confirm signup (optional, recommended):** change the link to
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email` so it works on any
+  device (the default link only logs you in on the browser you signed up in).
+- **Emails → SMTP Settings:** add a real provider (Resend, Brevo…). The built-in mailer only
+  sends a few emails an hour.

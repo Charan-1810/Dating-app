@@ -6,9 +6,20 @@ import { CompassIcon } from "@/components/icons";
 
 // Shown when a page throws (e.g. the database is unreachable or a query fails).
 // Next.js 16 passes `retry`, which re-fetches and re-renders the page.
+// After a new deploy, a tab that was already open still has the old page's code: its
+// buttons point at server actions (and JS files) that no longer exist. A reload fixes it,
+// so do that once automatically instead of showing "Oops".
+const STALE_DEPLOY = /Server Action|Failed to find|ChunkLoadError|Loading chunk|dynamically imported module/i;
+
 export default function ErrorPage({ error, retry }) {
   useEffect(() => {
     console.error(error);
+    // The 1-minute guard stops a reload loop if the error isn't actually fixed by reloading
+    const last = Number(sessionStorage.getItem("reloaded-after-deploy") ?? 0);
+    if (STALE_DEPLOY.test(error?.message ?? "") && Date.now() - last > 60_000) {
+      sessionStorage.setItem("reloaded-after-deploy", String(Date.now()));
+      window.location.reload();
+    }
   }, [error]);
 
   return (

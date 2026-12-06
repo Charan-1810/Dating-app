@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { createProfile } from "./actions";
+import { logout } from "@/app/login/actions";
 import { CITIES, GENDERS, INTERESTED_IN, INTENTS } from "@/lib/options";
 import SelectField from "@/components/select-field";
 import ChoiceGroup from "@/components/choice-group";
@@ -16,7 +17,13 @@ export default function OnboardingPage() {
 
   return (
     <main className="page-narrow">
-      <Wordmark className="mb-8 block text-2xl" />
+      {/* The nav bar (and its Log out) is hidden here, so offer a way out of this account */}
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <Wordmark className="text-2xl" />
+        <form action={logout}>
+          <button className="btn btn-ghost text-sm text-ink-soft">Log out · use a different email</button>
+        </form>
+      </div>
       <Stepper current={0} linked={false} />
       <PageHeader
         title="Let's start with the basics"

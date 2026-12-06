@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { updateProfile, deleteAccount } from "./actions";
+import { updateProfile, deleteAccount, verifyWithElitmus } from "./actions";
 import { CITIES, GENDERS, INTERESTED_IN, INTENTS } from "@/lib/options";
 import SelectField from "@/components/select-field";
 import ChoiceGroup from "@/components/choice-group";
@@ -15,6 +15,7 @@ import {
   PencilIcon,
   SparklesIcon,
   TrashIcon,
+  VerifiedIcon,
 } from "@/components/icons";
 
 const CITY_OPTIONS = CITIES.map((c) => ({ value: c, label: c }));
@@ -30,6 +31,7 @@ const PROFILE_LINKS = [
 export default function SettingsForms({ email, profile }) {
   const [saveState, saveAction, saving] = useActionState(updateProfile, null);
   const [deleteState, deleteAction, deleting] = useActionState(deleteAccount, null);
+  const [verifyState, verifyAction, verifying] = useActionState(verifyWithElitmus, null);
 
   return (
     <div className="flex flex-col gap-5">
@@ -47,6 +49,26 @@ export default function SettingsForms({ email, profile }) {
           )}
         </div>
       </section>
+
+      {!profile.is_verified && (
+        <form action={verifyAction} className="card flex animate-rise flex-col gap-3 p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <VerifiedIcon className="size-6" />
+            <h2 className="font-display text-2xl">Get eLitmus verified</h2>
+          </div>
+          {/* Opt-in only: DPDP requires explicit consent before using eLitmus data */}
+          <p className="text-sm leading-relaxed text-ink-soft">
+            By tapping verify, you agree that we check whether <span className="font-medium text-ink">{email}</span> is
+            in eLitmus&apos;s candidate records. If it is, you get a Verified badge. Nothing else is imported.
+          </p>
+          {verifyState?.error && (
+            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{verifyState.error}</p>
+          )}
+          <button disabled={verifying} className="btn btn-primary self-start">
+            {verifying ? "Checking…" : "Verify with eLitmus"}
+          </button>
+        </form>
+      )}
 
       {/* Edit basics */}
       <form action={saveAction} className="card flex flex-col gap-5 p-5 sm:p-6">

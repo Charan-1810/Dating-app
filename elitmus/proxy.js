@@ -31,8 +31,17 @@ export async function proxy(request) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims ?? null;
 
+  // A confirmation link that landed on the Site URL (e.g. "/?code=…") instead of
+  // /auth/confirm: pass it on, so the code is used rather than thrown away.
+  const { pathname, searchParams } = request.nextUrl;
+  if (searchParams.has("code") && !pathname.startsWith("/auth/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    return NextResponse.redirect(url);
+  }
+
   // Pages anyone can see without logging in
-  const PUBLIC_PATHS = ["/login", "/legal"];
+  const PUBLIC_PATHS = ["/login", "/legal", "/auth/"];
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
 
   // Not logged in, and not on a public page → send them to /login

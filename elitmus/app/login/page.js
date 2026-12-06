@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { login, signup } from "./actions";
 import { TAGLINE } from "@/lib/brand";
@@ -78,6 +79,11 @@ export default function LoginPage() {
             />
           </label>
 
+          {!error && !notice && (
+            <Suspense>
+              <LinkStatus />
+            </Suspense>
+          )}
           {error && (
             <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
@@ -113,5 +119,24 @@ export default function LoginPage() {
         </form>
       </section>
     </main>
+  );
+}
+
+// Shown after a confirmation link (see app/auth/confirm/route.js)
+const LINK_STATUS = {
+  confirmed: { ok: true, text: "Your email is confirmed. Log in to continue." },
+  "link-expired": { ok: false, text: "That link has expired or was already used. Log in, or sign up again for a new one." },
+};
+
+function LinkStatus() {
+  const status = LINK_STATUS[useSearchParams().get("status")];
+  if (!status) return null;
+  return (
+    <p
+      role="status"
+      className={`rounded-2xl px-4 py-3 text-sm ${status.ok ? "bg-sage-soft text-sage" : "bg-red-50 text-red-700"}`}
+    >
+      {status.text}
+    </p>
   );
 }
