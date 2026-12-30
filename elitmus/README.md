@@ -8,7 +8,7 @@ A dating app that rewards intention, not swiping. Built with Next.js 16 (App Rou
 | Route | What it does |
 |---|---|
 | `/login` | Email + password sign-up / log-in, 18+ notice |
-| `/onboarding` | Basics (name, DOB with 18+ check, gender, interested in, city, intent), opt-in eLitmus verification |
+| `/onboarding` | Basics (name, DOB with 18+ check, gender, interested in, city, intent) |
 | `/photos` | Up to 3 photos (Supabase Storage, 5 MB each) |
 | `/personality` | Random, balanced 15-question scenario quiz from a 100-question bank; retake once every 7 days |
 | `/prompts` | Up to 3 prompts, no character limit |
@@ -39,6 +39,8 @@ A dating app that rewards intention, not swiping. Built with Next.js 16 (App Rou
    - `supabase/step-14-chat-theme.sql`: shared chat themes
    - `supabase/step-15-ember-theme.sql`: adds the Ember (black and red) chat theme
    - `supabase/step-16-verify-later.sql`: "Verify with eLitmus" button in Settings
+   - `supabase/step-17-remove-elitmus-verification.sql`: removes eLitmus verification again
+     (undoes the verification parts of step 11 and step 16; run it after deploying the app without it)
 4. **Realtime:** `likes`, `messages` and `matches` must be in the `supabase_realtime` publication
    (step 14 adds `matches`).
 5. **Run:** `npm run dev`, then open http://localhost:3000

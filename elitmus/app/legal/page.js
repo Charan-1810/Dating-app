@@ -43,15 +43,7 @@ export default function LegalPage() {
           </p>
         </Section>
 
-        <Section n="3" title="eLitmus data (DPDP Act 2023)">
-          <p>
-            We only check your email against eLitmus&apos;s records if you{" "}
-            <strong className="text-ink">tick the consent box</strong> at sign-up, and we only use the result to show a
-            Verified badge. Nothing else is imported.
-          </p>
-        </Section>
-
-        <Section n="4" title="Your rights">
+        <Section n="3" title="Your rights">
           <ul className="list-disc space-y-1 pl-5 marker:text-accent">
             <li>See and edit your profile at any time in Settings.</li>
             <li>
@@ -62,7 +54,7 @@ export default function LegalPage() {
           </ul>
         </Section>
 
-        <Section n="5" title="Community rules">
+        <Section n="4" title="Community rules">
           <p>
             No harassment, hate, nudity, scams, requests for money, or fake profiles. Anyone can be blocked or reported
             in one tap, always free. Reports are reviewed by our team, and reported users are never told who reported
@@ -70,7 +62,7 @@ export default function LegalPage() {
           </p>
         </Section>
 
-        <Section n="6" title="Premium and payments">
+        <Section n="5" title="Premium and payments">
           <ul className="list-disc space-y-1 pl-5 marker:text-accent">
             <li>
               Premium costs ₹199/month including GST, renews monthly, and can be cancelled any time in Premium settings.
@@ -87,7 +79,7 @@ export default function LegalPage() {
           </ul>
         </Section>
 
-        <Section n="7" title="Grievance Officer (IT Rules 2021)">
+        <Section n="6" title="Grievance Officer (IT Rules 2021)">
           <p>Complaints are acknowledged within 24 hours and resolved within 15 days.</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl bg-paper p-4 text-sm">
             <dt className="text-muted">Officer</dt>

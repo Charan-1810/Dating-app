@@ -120,20 +120,6 @@ export const QuoteIcon = icon("QuoteIcon", <>
   <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />
 </>);
 
-// Verified badge: filled blue rosette with a white tick
-export function VerifiedIcon({ className = "size-5" }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="var(--color-sky)"
-        d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
-      />
-      {/* The tick draws itself in (CSS: .verified-tick) */}
-      <path className="verified-tick" d="m9 12 2 2 4-4" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export const PaletteIcon = icon("PaletteIcon", <>
   <circle cx="13.5" cy="6.5" r="1" fill="currentColor" />
   <circle cx="17.5" cy="10.5" r="1" fill="currentColor" />

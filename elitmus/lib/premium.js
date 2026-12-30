@@ -1,4 +1,4 @@
-export const PREMIUM_PRICE = 199; // ₹ per month
+export const PREMIUM_PRICE = 199; // ₹ for 30 days
 
 // What Premium adds. It sells depth (understanding people), never volume (more likes).
 export const PREMIUM_FEATURES = [
@@ -14,7 +14,6 @@ export const ALWAYS_FREE = [
   "Seeing who liked you",
   "Messaging your matches",
   "Block and report",
-  "eLitmus verification",
 ];
 
 // Is this user premium right now? Safe to call before the SQL has been run (returns not premium).

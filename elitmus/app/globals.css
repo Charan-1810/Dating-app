@@ -344,16 +344,6 @@ body {
   from { transform: scaleX(0); }
 }
 
-/* The Verified tick draws itself in */
-.verified-tick {
-  stroke-dasharray: 9;
-  stroke-dashoffset: 9;
-  animation: draw-tick 0.6s 0.3s var(--ease-spring) forwards;
-}
-@keyframes draw-tick {
-  to { stroke-dashoffset: 0; }
-}
-
 /* Scroll reveal: in browsers with scroll-driven animations, profile sections (and the
    trait meters) animate as they scroll into view, driven by scrolling itself, with no
    JavaScript. Other browsers simply show them (meters still fill on load). */

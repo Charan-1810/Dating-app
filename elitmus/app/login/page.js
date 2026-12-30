@@ -6,12 +6,12 @@ import Link from "next/link";
 import { login, signup } from "./actions";
 import { TAGLINE } from "@/lib/brand";
 import { Wordmark } from "@/components/ui";
-import { HeartIcon, QuoteIcon, ShieldIcon, VerifiedIcon } from "@/components/icons";
+import { HeartIcon, QuoteIcon, ShieldIcon, SparklesIcon } from "@/components/icons";
 
 const FEATURES = [
   { Icon: HeartIcon, title: "5 likes a day", text: "Each one comes with a note, so every like means something." },
   { Icon: QuoteIcon, title: "Words before looks", text: "Search what people wrote. Prompts have no character limit." },
-  { Icon: VerifiedIcon, title: "eLitmus verified", text: "An optional badge that shows you're a real candidate." },
+  { Icon: SparklesIcon, title: "How they really think", text: "Everyday scenario questions, not a coached bio." },
   { Icon: ShieldIcon, title: "Safety is free", text: "Block or report anyone, any time. No paywall." },
 ];
 

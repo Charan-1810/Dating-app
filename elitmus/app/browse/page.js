@@ -54,7 +54,7 @@ async function BrowseResults({ searchParams }) {
   let query = supabase
     .from("profiles")
     .select(
-      "id, name, birthdate, city, is_verified, personality, last_active_at, photos(path, position), prompt_answers!inner(position, answer)"
+      "id, name, birthdate, city, personality, last_active_at, photos(path, position), prompt_answers!inner(position, answer)"
     )
     .neq("id", user.id)
     .gte("last_active_at", daysAgo(PAUSE_AFTER_DAYS)) // auto-pause: hide inactive profiles

@@ -5,7 +5,7 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { ALWAYS_FREE, PREMIUM_FEATURES, PREMIUM_PRICE, formatDateIST, getPremium } from "@/lib/premium";
 import { PageHeader, Spinner } from "@/components/ui";
 import { HeartIcon, ShieldIcon, SparklesIcon } from "@/components/icons";
-import { CancelButton, Checkout, Included } from "./checkout";
+import { Checkout, Included } from "./checkout";
 
 export const metadata = { title: "Premium" };
 
@@ -48,7 +48,7 @@ async function PremiumContent() {
             ) : (
               <p className="text-right">
                 <span className="font-display text-4xl">₹{PREMIUM_PRICE}</span>
-                <span className="block text-xs text-cream/60">per month</span>
+                <span className="block text-xs text-cream/60">for 30 days</span>
               </p>
             )}
           </div>
@@ -78,17 +78,11 @@ async function PremiumContent() {
             </div>
           ) : (
             <div className="rounded-2xl bg-paper p-1 text-ink">
-              <Checkout />
+              <Checkout testMode={process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") ?? false} />
             </div>
           )}
         </div>
       </section>
-
-      {premium.active && (
-        <div className="flex justify-center">
-          <CancelButton />
-        </div>
-      )}
 
       {/* The promise: what's never paywalled */}
       <section className="card p-6">

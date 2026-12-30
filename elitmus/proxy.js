@@ -41,7 +41,7 @@ export async function proxy(request) {
   }
 
   // Pages anyone can see without logging in
-  const PUBLIC_PATHS = ["/login", "/legal", "/auth/"];
+  const PUBLIC_PATHS = ["/login", "/legal", "/auth/", "/api/razorpay/webhook"];
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
 
   // Not logged in, and not on a public page → send them to /login

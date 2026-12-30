@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import ProfileView from "@/components/profile-view";
 import { PageHeader, Spinner } from "@/components/ui";
-import { CameraIcon, CheckIcon, ChevronRightIcon, PencilIcon, ShieldIcon, SparklesIcon } from "@/components/icons";
+import { CameraIcon, CheckIcon, ChevronRightIcon, PencilIcon, SparklesIcon } from "@/components/icons";
 
 export default function Home() {
   return (
@@ -41,7 +41,6 @@ async function MyProfile() {
     { done: profile.photos.length === 3, label: `Photos (${profile.photos.length}/3)`, href: "/photos", Icon: CameraIcon },
     { done: profile.prompt_answers.length === 3, label: `Prompts (${profile.prompt_answers.length}/3)`, href: "/prompts", Icon: PencilIcon },
     { done: Boolean(profile.personality), label: "Personality questions", href: "/personality", Icon: SparklesIcon },
-    { done: profile.is_verified, label: "eLitmus verified", href: "/settings", Icon: ShieldIcon },
   ];
   const score = checklist.filter((c) => c.done).length;
 
@@ -57,7 +56,7 @@ async function MyProfile() {
         <section className="card-dark animate-rise p-5">
           <div className="flex items-center justify-between">
             <p className="font-medium">Profile strength</p>
-            <p className="text-sm text-ink-soft">{score}/4</p>
+            <p className="text-sm text-ink-soft">{score}/{checklist.length}</p>
           </div>
           <div className="mt-3 flex gap-1.5">
             {checklist.map((c, i) => (

@@ -6,10 +6,10 @@ import { getAge } from "@/lib/options";
 import { mainPhoto } from "@/lib/photos";
 import { describeTarget } from "@/lib/prompts";
 import { Avatar, EmptyState, PageHeader, Spinner } from "@/components/ui";
-import { ChevronRightIcon, CompassIcon, HeartIcon, VerifiedIcon } from "@/components/icons";
+import { ChevronRightIcon, CompassIcon, HeartIcon } from "@/components/icons";
 
 const CARD_FIELDS =
-  "id, name, birthdate, city, is_verified, personality, last_active_at, photos(path, position)";
+  "id, name, birthdate, city, personality, last_active_at, photos(path, position)";
 
 export default function LikesPage() {
   return (
@@ -111,7 +111,6 @@ async function LikesContent() {
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <p className="flex items-center gap-1.5">
                         <span className="truncate font-display text-lg">{person.name}</span>
-                        {person.is_verified && <VerifiedIcon className="size-4 shrink-0" />}
                         <span className="ml-auto shrink-0 text-xs text-muted">{shortTime(last.created_at)}</span>
                       </p>
                       <p className="flex items-center gap-2">
@@ -160,7 +159,6 @@ async function LikesContent() {
                   <p className="flex items-center gap-1.5">
                     <span className="font-display text-xl">{like.sender.name}</span>
                     <span className="text-ink-soft">{getAge(like.sender.birthdate)}</span>
-                    {like.sender.is_verified && <VerifiedIcon className="size-4" />}
                     <ChevronRightIcon className="ml-auto size-4 text-muted transition group-hover:translate-x-0.5" />
                   </p>
                   <p className="truncate text-xs text-muted">Liked {describeTarget(like.target)}</p>

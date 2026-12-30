@@ -23,7 +23,7 @@ async function SettingsLoader() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("name, gender, interested_in, city, intent, is_verified")
+    .select("name, gender, interested_in, city, intent")
     .eq("id", user.id)
     .maybeSingle();
   if (!profile) redirect("/onboarding");

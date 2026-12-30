@@ -8,7 +8,7 @@ import { CITIES, GENDERS, INTERESTED_IN, INTENTS } from "@/lib/options";
 import SelectField from "@/components/select-field";
 import ChoiceGroup from "@/components/choice-group";
 import { PageHeader, Stepper, Wordmark } from "@/components/ui";
-import { ArrowRightIcon, VerifiedIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
 
 const CITY_OPTIONS = CITIES.map((c) => ({ value: c, label: c }));
 
@@ -47,21 +47,6 @@ export default function OnboardingPage() {
         <ChoiceGroup label="Interested in" name="interested_in" options={INTERESTED_IN} />
         <SelectField label="City" name="city" options={CITY_OPTIONS} />
         <ChoiceGroup label="Looking for" name="intent" options={INTENTS} columns={2} />
-
-        {/* Opt-in only: DPDP requires explicit consent before using eLitmus data */}
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-sky-soft/50 p-4 transition has-[:checked]:border-sky/40 has-[:checked]:bg-sky-soft">
-          <input type="checkbox" name="elitmus_consent" className="mt-1 size-4 accent-[var(--color-sky)]" />
-          <span className="flex flex-col gap-1 text-sm">
-            <span className="flex items-center gap-1.5 font-medium">
-              <VerifiedIcon className="size-4" /> Verify me with eLitmus
-              <span className="font-normal text-muted">(optional)</span>
-            </span>
-            <span className="leading-relaxed text-ink-soft">
-              We check whether this email is in eLitmus&apos;s candidate records and, if so, add a
-              Verified badge. Nothing else is imported.
-            </span>
-          </span>
-        </label>
 
         {state?.error && (
           <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">

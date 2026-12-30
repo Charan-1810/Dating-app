@@ -36,29 +36,6 @@ export async function updateProfile(prevState, formData) {
   return { saved: true };
 }
 
-// Consent + check happen in the database (step-16): users can't set is_verified themselves
-export async function verifyWithElitmus() {
-  const supabase = await createClient();
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-
-  const { data: verified, error } = await supabase.rpc("verify_with_elitmus");
-  if (error) {
-    // PGRST202 = the function doesn't exist yet
-    if (error.code === "PGRST202") {
-      return { error: "Verification needs a database update first (supabase/step-16-verify-later.sql)." };
-    }
-    return { error: error.message };
-  }
-  if (!verified) {
-    return {
-      error: `We couldn't find ${user.email} in eLitmus's candidate records. Sign up with the email you used for eLitmus.`,
-    };
-  }
-  refresh(); // re-render Settings with the badge
-  return { verified: true };
-}
-
 export async function deleteAccount(prevState, formData) {
   if (formData.get("confirm") !== "DELETE") {
     return { error: "Type DELETE (in capitals) to confirm." };

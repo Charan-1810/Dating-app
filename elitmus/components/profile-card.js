@@ -2,7 +2,7 @@ import Image from "next/image";
 import { getAge, isActiveThisWeek } from "@/lib/options";
 import { getTraits } from "@/lib/questions";
 import { mainPhoto, photoUrl } from "@/lib/photos";
-import { MapPinIcon, VerifiedIcon } from "./icons";
+import { MapPinIcon } from "./icons";
 import InteractiveCard from "./interactive-card";
 
 export default function ProfileCard({ profile, index = 0 }) {
@@ -45,7 +45,6 @@ export default function ProfileCard({ profile, index = 0 }) {
           <p className="flex items-center gap-1.5">
             <span className="truncate font-display text-xl leading-tight font-medium sm:text-2xl">{profile.name}</span>
             <span className="text-lg font-light opacity-90">{getAge(profile.birthdate)}</span>
-            {profile.is_verified && <VerifiedIcon className="size-5 shrink-0" />}
           </p>
           <p className="flex items-center gap-1 text-xs text-white/85 sm:text-sm">
             <MapPinIcon className="size-3.5" />

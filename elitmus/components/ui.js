@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { APP_NAME } from "@/lib/brand";
 import { photoUrl } from "@/lib/photos";
-import { CheckIcon, VerifiedIcon } from "./icons";
+import { CheckIcon } from "./icons";
 
 export function Wordmark({ className = "text-2xl" }) {
   return (
@@ -25,15 +25,6 @@ export function PageHeader({ eyebrow, title, subtitle, children }) {
       {subtitle && <p className="max-w-xl text-[15px] leading-relaxed text-ink-soft text-pretty">{subtitle}</p>}
       {children}
     </header>
-  );
-}
-
-export function VerifiedBadge() {
-  return (
-    <span className="chip bg-sky-soft text-sky">
-      <VerifiedIcon className="size-4" />
-      eLitmus verified
-    </span>
   );
 }
 

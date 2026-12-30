@@ -4,7 +4,7 @@ import { getTraitStrengths, sampleAnswers, QUIZ_LENGTH } from "@/lib/questions";
 import { promptText } from "@/lib/prompts";
 import { photoUrl } from "@/lib/photos";
 import LikeButton from "./like-button";
-import { ActiveBadge, VerifiedBadge } from "./ui";
+import { ActiveBadge } from "./ui";
 import { MapPinIcon, SparklesIcon, TargetIcon } from "./icons";
 
 // likeTo = the profile owner's id when likes are allowed, otherwise null
@@ -104,7 +104,6 @@ export default function ProfileView({ profile, likeTo = null }) {
               {intent}
             </span>
           )}
-          {profile.is_verified && <VerifiedBadge />}
           {isActiveThisWeek(profile.last_active_at) && <ActiveBadge />}
         </div>
       </header>
